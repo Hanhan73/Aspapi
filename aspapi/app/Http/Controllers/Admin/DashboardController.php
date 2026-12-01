@@ -9,6 +9,7 @@ use App\Models\Blog;
 use App\Models\Region;
 use App\Models\Document;
 use App\Models\Board;
+use App\Models\BoardPeriod;
 
 class DashboardController extends Controller
 {
@@ -25,7 +26,10 @@ class DashboardController extends Controller
             'draftBlogs'        => Blog::where('status', 'draft')->count(),
             'totalRegions'      => Region::where('is_active', true)->count(),
             'totalDocuments'    => Document::count(),
-            'totalBoards'       => Board::where('is_active', true)->count(),
+            'currentPeriod'     => $currentPeriod = BoardPeriod::current(),
+            'totalBoards'       => Board::where('is_active', true)
+                ->when($currentPeriod, fn ($q) => $q->where('board_period_id', $currentPeriod->id))
+                ->count(),
             'membersByRegion' => Region::withCount([
                     'members',
                     'members as active_members_count' => fn($q) => $q->where('status', 'active'),

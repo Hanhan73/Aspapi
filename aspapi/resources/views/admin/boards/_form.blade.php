@@ -53,12 +53,20 @@
             </div>
             <div>
                 <label style="display:block;font-size:0.7rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#4A6580;margin-bottom:0.5rem;">
-                    Periode
+                    Periode <span style="color:#C0392B;">*</span>
                 </label>
-                <input type="text" name="period" value="{{ old('period', $item->period ?? '') }}"
-                       placeholder="contoh: 2022–2026"
-                       style="width:100%;padding:0.625rem 0.875rem;border:1.5px solid #D6E8F7;border-radius:4px;font-size:0.875rem;color:#1A2A3A;outline:none;box-sizing:border-box;"
-                       onfocus="this.style.borderColor='#2A7FC1'" onblur="this.style.borderColor='#D6E8F7'"/>
+                <select name="board_period_id" required
+                        style="width:100%;padding:0.625rem 0.875rem;border:1.5px solid #D6E8F7;border-radius:4px;font-size:0.875rem;color:#1A2A3A;outline:none;box-sizing:border-box;background:#fff;"
+                        onfocus="this.style.borderColor='#2A7FC1'" onblur="this.style.borderColor='#D6E8F7'">
+                    <option value="">— Pilih periode —</option>
+                    @foreach ($periods as $p)
+                    <option value="{{ $p->id }}" @selected((int) old('board_period_id', $defaultPeriod) === $p->id)>
+                        {{ $p->label }}{{ $p->is_current ? ' (berjalan)' : '' }}
+                    </option>
+                    @endforeach
+                </select>
+                @error('board_period_id') <p style="font-size:0.75rem;color:#C0392B;margin-top:0.375rem;">{{ $message }}</p> @enderror
+                <a href="{{ route('admin.board-periods.index') }}" style="display:inline-block;font-size:0.7rem;color:#2A7FC1;margin-top:0.375rem;">Kelola periode →</a>
             </div>
         </div>
 

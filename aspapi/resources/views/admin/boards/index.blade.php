@@ -5,13 +5,39 @@
 <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;">
     <div>
         <p style="font-size:0.7rem;font-weight:700;letter-spacing:0.12em;text-transform:uppercase;color:#C0392B;">Kelola Profil</p>
-        <h2 style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:#1A2A3A;margin-top:0.125rem;">Pengurus Pusat</h2>
+        <h2 style="font-family:'DM Serif Display',serif;font-size:1.5rem;color:#1A2A3A;margin-top:0.125rem;">
+            Pengurus Pusat{{ $selected ? ' · Periode ' . $selected->label : '' }}
+        </h2>
     </div>
-    <a href="{{ route('admin.boards.create') }}"
-       style="background:#2A7FC1;color:#fff;padding:0.625rem 1.25rem;border-radius:4px;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">
-        + Tambah Pengurus
-    </a>
+    <div style="display:flex;gap:0.5rem;">
+        <a href="{{ route('admin.board-periods.index') }}"
+           style="border:1.5px solid #2A7FC1;color:#2A7FC1;padding:0.5rem 1rem;border-radius:4px;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">
+            Kelola Periode
+        </a>
+        <a href="{{ route('admin.boards.create', ['periode' => $selected?->id]) }}"
+           style="background:#2A7FC1;color:#fff;padding:0.625rem 1.25rem;border-radius:4px;font-size:0.75rem;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;text-decoration:none;">
+            + Tambah Pengurus
+        </a>
+    </div>
 </div>
+
+{{-- Tab periode --}}
+@if ($periods->isNotEmpty())
+<div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-bottom:1rem;">
+    @foreach ($periods as $p)
+    @php $on = $selected && $selected->id === $p->id; @endphp
+    <a href="{{ route('admin.boards.index', ['periode' => $p->id]) }}"
+       style="display:inline-flex;align-items:center;gap:0.4rem;padding:0.45rem 0.875rem;border-radius:999px;font-size:0.75rem;font-weight:600;text-decoration:none;
+              {{ $on ? 'background:#2A7FC1;color:#fff;border:1.5px solid #2A7FC1;' : 'background:#fff;color:#4A6580;border:1.5px solid #D6E8F7;' }}">
+        {{ $p->label }}
+        <span style="font-size:0.65rem;padding:0 0.4rem;border-radius:999px;{{ $on ? 'background:rgba(255,255,255,.25);' : 'background:#EEF4FB;color:#2A7FC1;' }}">{{ $p->boards_count }}</span>
+        @if ($p->is_current)
+        <span style="font-size:0.6rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;{{ $on ? 'color:#FDE68A;' : 'color:#276749;' }}">● berjalan</span>
+        @endif
+    </a>
+    @endforeach
+</div>
+@endif
 
 <div style="background:#fff;border:1px solid #D6E8F7;border-radius:6px;overflow:hidden;">
     <table style="width:100%;border-collapse:collapse;">
@@ -81,7 +107,8 @@
             @empty
             <tr>
                 <td colspan="6" style="padding:3rem;text-align:center;color:#B0CCDF;font-size:0.875rem;">
-                    Belum ada data pengurus. <a href="{{ route('admin.boards.create') }}" style="color:#2A7FC1;">Tambah sekarang →</a>
+                    Belum ada data pengurus{{ $selected ? ' untuk periode ' . $selected->label : '' }}.
+                    <a href="{{ route('admin.boards.create', ['periode' => $selected?->id]) }}" style="color:#2A7FC1;">Tambah sekarang →</a>
                 </td>
             </tr>
             @endforelse

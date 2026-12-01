@@ -20,6 +20,7 @@ use App\Http\Controllers\Public\SeminarPublicController;
 use App\Http\Controllers\Admin\AuthController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\BoardController;
+use App\Http\Controllers\Admin\BoardPeriodController;
 use App\Http\Controllers\Admin\AdvisorController;
 use App\Http\Controllers\Admin\ExpertController;
 use App\Http\Controllers\Admin\NewsAdminController;
@@ -272,6 +273,14 @@ Route::prefix('admin')
 
         // Dashboard
         Route::get('/', [DashboardController::class, 'index'])->name('dashboard');
+
+        // Periode Pengurus (didaftarkan sebelum resource 'pengurus' agar tidak tertangkap {board})
+        Route::post('pengurus/periode/{boardPeriod}/jadikan-berjalan', [BoardPeriodController::class, 'makeCurrent'])
+            ->name('board-periods.make-current');
+        Route::resource('pengurus/periode', BoardPeriodController::class)
+            ->except(['create', 'show'])
+            ->names('board-periods')
+            ->parameters(['periode' => 'boardPeriod']);
 
         // Pengurus
         Route::resource('pengurus', BoardController::class)

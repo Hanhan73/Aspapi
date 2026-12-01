@@ -1,8 +1,10 @@
 @extends('layouts.app')
 
 @php
-$title = 'Pengurus';
-$description = 'Susunan Pengurus Pusat ASPAPI Periode 2022–2026 yang memimpin dan mengelola organisasi di tingkat nasional.';
+$periodLabel = $selected?->label;
+$title = $selected && ! $selected->is_current ? "Pengurus Pusat Periode {$periodLabel}" : 'Pengurus';
+$description = 'Susunan Pengurus Pusat ASPAPI' . ($periodLabel ? " Periode {$periodLabel}" : '')
+    . ' yang memimpin dan mengelola organisasi di tingkat nasional.';
 @endphp
 
 @section('content')
@@ -16,17 +18,42 @@ $description = 'Susunan Pengurus Pusat ASPAPI Periode 2022–2026 yang memimpin 
         </nav>
         <p style="font-size:0.65rem;font-weight:700;letter-spacing:0.16em;text-transform:uppercase;color:#E8B84B;margin-bottom:0.5rem;">Profil Organisasi</p>
         <h1 style="font-family:'DM Serif Display',serif;color:#fff;font-size:clamp(1.75rem,4vw,2.75rem);line-height:1.2;">Pengurus Pusat ASPAPI</h1>
-        <p style="color:#A8D4F5;font-size:0.875rem;margin-top:0.75rem;max-width:600px;line-height:1.7;">Periode 2022–2026</p>
+        @if ($periodLabel)
+        <p style="color:#A8D4F5;font-size:0.875rem;margin-top:0.75rem;max-width:600px;line-height:1.7;">Periode {{ $periodLabel }}</p>
+        @endif
     </div>
 </div>
+
+{{-- Tab periode --}}
+@if ($periods->count() > 1)
+<nav aria-label="Periode kepengurusan" style="background:#fff;border-bottom:1px solid #D6E8F7;">
+    <div class="max-w-5xl mx-auto px-6" style="display:flex;gap:0.5rem;overflow-x:auto;padding-top:0.875rem;padding-bottom:0.875rem;scrollbar-width:thin;">
+        @foreach ($periods as $p)
+        @php $on = $selected && $selected->id === $p->id; @endphp
+        <a href="{{ route('profile.board', $p->is_current ? [] : ['periode' => $p->slug]) }}"
+           @if ($on) aria-current="page" @endif
+           style="flex-shrink:0;display:inline-flex;align-items:center;gap:0.4rem;padding:0.5rem 1rem;border-radius:999px;font-size:0.8rem;font-weight:600;text-decoration:none;white-space:nowrap;transition:all .15s;
+                  {{ $on ? 'background:#1A5F9A;color:#fff;border:1.5px solid #1A5F9A;' : 'background:#fff;color:#4A6580;border:1.5px solid #D6E8F7;' }}">
+            Periode {{ $p->label }}
+            @if ($p->is_current)
+            <span style="font-size:0.58rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;padding:0.1rem 0.4rem;border-radius:999px;{{ $on ? 'background:#E8B84B;color:#111E2A;' : 'background:#FEF8EC;color:#B8860B;' }}">Terkini</span>
+            @endif
+        </a>
+        @endforeach
+    </div>
+</nav>
+@endif
 
 <section class="py-14 bg-white">
     <div class="max-w-5xl mx-auto px-6">
         <p class="section-label">Tentang Pengurus Pusat</p>
-        <h2 class="section-title mt-1">Pengurus Pusat ASPAPI</h2>
+        <h2 class="section-title mt-1">Pengurus Pusat ASPAPI{{ $periodLabel ? ' Periode ' . $periodLabel : '' }}</h2>
         <div class="section-divider"></div>
         <p style="font-size:0.875rem;color:#4A6580;line-height:1.9;">
-            ASPAPI Pusat adalah organisasi ASPAPI yang dipimpin dan dikelola oleh Pengurus Pusat. Pengurus Pusat adalah personalia yang mengelola ASPAPI pada tingkat nasional. Pengurus Pusat Periode 2022–2026 terdiri atas: Ketua Umum, Ketua I, Ketua II, Ketua III, Sekretaris Jenderal, Sekretaris I, Sekretaris II, Sekretaris III, Bendahara Umum, Bendahara I, Bendahara II, Bendahara III, dan Departemen.
+            ASPAPI Pusat adalah organisasi ASPAPI yang dipimpin dan dikelola oleh Pengurus Pusat. Pengurus Pusat adalah personalia yang mengelola ASPAPI pada tingkat nasional.
+            @if ($selected?->description)
+                {{ $selected->description }}
+            @endif
         </p>
     </div>
 </section>
@@ -104,7 +131,9 @@ $defaultBg    = '#EEF4FB';
         </div>
         @empty
         <div style="text-align:center;padding:4rem 0;">
-            <p style="font-size:0.875rem;color:#B0CCDF;">Belum ada data pengurus.</p>
+            <p style="font-size:0.875rem;color:#B0CCDF;">
+                Data pengurus{{ $periodLabel ? ' periode ' . $periodLabel : '' }} belum tersedia.
+            </p>
         </div>
         @endforelse
     </div>

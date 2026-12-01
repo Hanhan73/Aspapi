@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use App\Models\Board;
+use App\Models\BoardPeriod;
 use Illuminate\Database\Seeder;
 
 class BoardSeeder extends Seeder
@@ -109,15 +110,17 @@ class BoardSeeder extends Seeder
             ],
         ];
 
+        $period = BoardPeriod::firstOrCreate(['start_year' => 2022, 'end_year' => 2026]);
+
         $sortOrder = 1;
         foreach ($groups as $group) {
             foreach ($group['members'] as $member) {
                 Board::create([
+                    'board_period_id'   => $period->id,
                     'name'              => $member['name'],
                     'position'          => $member['position'],
                     'position_category' => $group['category'],
                     'institution'       => $member['institution'],
-                    'period'            => '2022-2026',
                     'is_active'         => true,
                     'sort_order'        => $sortOrder++,
                 ]);
